@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Erzeugt drei ausfüllbare Gutschein-Vorlagen (PDF) im Design der Website / des Angebots-PDFs.
+"""Erzeugt die ausfüllbaren Gutschein-Vorlagen 5 und 10–12.
 
 Aufruf:  python scripts/build_gutschein.py [ausgabeordner]
 Benötigt: pip install -r scripts/requirements.txt
@@ -18,6 +18,8 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen import canvas as rl_canvas
 from reportlab.platypus import Paragraph
 from reportlab.graphics import renderPDF
+from reportlab.graphics.barcode.qr import QrCodeWidget
+from reportlab.graphics.shapes import Drawing
 from reportlab.lib.utils import ImageReader
 from PIL import Image
 from svglib.svglib import svg2rlg
@@ -69,6 +71,8 @@ BRAND_DIR = ROOT / "assets/img/brands"
 def brand_logos(c, x0, y0, x1, y1, color, alpha=0.06, cell=(34 * mm, 19 * mm), angle=-10):
     """Herstellerlogos als sehr schwaches Hintergrundmuster (einfarbig getönt, versetztes Raster)."""
     files = sorted(BRAND_DIR.glob("*.png"))
+    if not files:
+        raise FileNotFoundError(f"Keine Herstellerlogos in {BRAND_DIR}")
     tinted = []
     for f in files:
         m = Image.open(f).convert("L")
@@ -97,6 +101,28 @@ def brand_logos(c, x0, y0, x1, y1, color, alpha=0.06, cell=(34 * mm, 19 * mm), a
         y += ch
         r += 1
     c.restoreState()
+
+
+def qr_links(c, x1, x2, y):
+    """Zwei lesbare QR-Codes mit weißem Rand und Beschriftung."""
+    for left, url, caption in [
+        (x1, site["website"] + "AschkeBesaitungsserviceAngebot.pdf", "ANGEBOTS-PDF"),
+        (x2, site["website"] + "#produkte", "PRODUKTE"),
+    ]:
+        size = 23 * mm
+        c.setFillColor(colors.white)
+        c.roundRect(left, y, size, 28 * mm, 1.5 * mm, stroke=0, fill=1)
+        widget = QrCodeWidget(url)
+        bounds = widget.getBounds()
+        scale = (21 * mm) / (bounds[2] - bounds[0])
+        drawing = Drawing(21 * mm, 21 * mm,
+                          transform=[scale, 0, 0, scale, -bounds[0] * scale, -bounds[1] * scale])
+        drawing.add(widget)
+        renderPDF.draw(drawing, c, left + mm, y + 6 * mm)
+        c.setFillColor(INK)
+        c.setFont("Helvetica-Bold", 6)
+        c.drawCentredString(left + size / 2, y + 2.4 * mm, caption)
+        c.linkURL(url, (left, y, left + size, y + 28 * mm), relative=0)
 
 
 def para(c, text, x, y_top, width, size=7.6, color=INK, leading=None, font="Helvetica"):
@@ -180,17 +206,16 @@ def footer_text():
 
 
 # --------------------------------------------------------------------------
-# Entwurf 1 – „Nachtblau“: dunkles Website-/Angebots-Design, Querformat
+# Entwurf 10 – „Nachtblau“ mit Logos
 # --------------------------------------------------------------------------
-def design_nachtblau(path, logos=False):
+def design_nachtblau(path):
     w, h = landscape(A4)
     c = rl_canvas.Canvas(str(path), pagesize=(w, h))
-    c.setTitle("Gutschein – Aschke Besaitungsservice (Entwurf %s: Nachtblau)" % (10 if logos else 1))
+    c.setTitle("Gutschein – Aschke Besaitungsservice (Entwurf 10: Nachtblau)")
     c.setAuthor(site["owner"])
     c.setFillColor(NAVY)
     c.rect(0, 0, w, h, stroke=0, fill=1)
-    if logos:
-        brand_logos(c, 0, 0, w, h, colors.white, 0.07)
+    brand_logos(c, 0, 0, w, h, colors.white, 0.07)
     c.setFillColor(ORANGE)
     c.rect(0, h - 4 * mm, w, 4 * mm, stroke=0, fill=1)
     c.rect(0, 0, w, 1.6 * mm, stroke=0, fill=1)
@@ -210,6 +235,7 @@ def design_nachtblau(path, logos=False):
     lw = 62 * mm
     lh = lw * 314 / 534
     draw_svg(c, LOGO, 18 * mm, h - 14 * mm - lh, lw)
+    qr_links(c, 99 * mm, 127 * mm, 156 * mm)
     c.setFillColor(ORANGE)
     c.setFont("Sansation", 44)
     c.drawRightString(w - 18 * mm, h - 33 * mm, "GUTSCHEIN")
@@ -242,18 +268,17 @@ def design_nachtblau(path, logos=False):
 
 
 # --------------------------------------------------------------------------
-# Entwurf 2 – „Papier & Navy“: helles, druckfreundliches Hochformat
+# Entwurf 11 – „Papier & Navy“ mit Logos
 # --------------------------------------------------------------------------
-def design_papier(path, logos=False):
+def design_papier(path):
     w, h = A4
     c = rl_canvas.Canvas(str(path), pagesize=(w, h))
-    c.setTitle("Gutschein – Aschke Besaitungsservice (Entwurf %s: Papier & Navy)" % (11 if logos else 2))
+    c.setTitle("Gutschein – Aschke Besaitungsservice (Entwurf 11: Papier & Navy)")
     c.setAuthor(site["owner"])
     c.setFillColor(PAPER)
     c.rect(0, 0, w, h, stroke=0, fill=1)
     band = 62 * mm
-    if logos:
-        brand_logos(c, 0, 11 * mm, w, h - band, NAVY, 0.07)
+    brand_logos(c, 0, 11 * mm, w, h - band, NAVY, 0.07)
     # Kopfband
     c.setFillColor(NAVY)
     c.rect(0, h - band, w, band, stroke=0, fill=1)
@@ -262,6 +287,8 @@ def design_papier(path, logos=False):
     lw = 70 * mm
     lh = lw * 314 / 534
     draw_svg(c, LOGO, (w - lw) / 2, h - 6 * mm - lh, lw)
+    # Links und rechts des Logos bleiben die QR-Codes frei vom Titel.
+    qr_links(c, 15 * mm, 172 * mm, 250 * mm)
     # Titel
     c.setFillColor(INK)
     c.setFont("Sansation", 40)
@@ -305,18 +332,17 @@ def design_papier(path, logos=False):
 
 
 # --------------------------------------------------------------------------
-# Entwurf 3 – „Ticket“: Querformat mit dunklem Seitenstreifen und hellem Feld
+# Entwurf 12 – „Ticket“ mit Logos
 # --------------------------------------------------------------------------
-def design_ticket(path, logos=False):
+def design_ticket(path):
     w, h = landscape(A4)
     c = rl_canvas.Canvas(str(path), pagesize=(w, h))
-    c.setTitle("Gutschein – Aschke Besaitungsservice (Entwurf %s: Ticket)" % (12 if logos else 3))
+    c.setTitle("Gutschein – Aschke Besaitungsservice (Entwurf 12: Ticket)")
     c.setAuthor(site["owner"])
     c.setFillColor(LIGHT)
     c.rect(0, 0, w, h, stroke=0, fill=1)
     pw = 88 * mm
-    if logos:
-        brand_logos(c, pw, 0, w, h, NAVY, 0.07)
+    brand_logos(c, pw, 0, w, h, NAVY, 0.07)
     # linkes dunkles Panel
     c.setFillColor(NAVY)
     c.rect(0, 0, pw, h, stroke=0, fill=1)
@@ -343,6 +369,7 @@ def design_ticket(path, logos=False):
     c.setFillColor(NAVY)
     c.setFont("Sansation", 11)
     c.drawString(rx, h - 20 * mm, "Ein Geschenk für alle Leistungen")
+    qr_links(c, 221 * mm, 249 * mm, 176 * mm)
     c.setFillColor(GREY)
     c.setFont("Helvetica", 8.5)
     c.drawString(rx, h - 26 * mm, "Besaitung · Griffbänder · Schlägertuning · Vermessung")
@@ -366,10 +393,10 @@ def design_ticket(path, logos=False):
 
 
 if __name__ == "__main__":
-    design_nachtblau(OUTDIR / "Gutschein_Entwurf1_Nachtblau.pdf")
-    design_papier(OUTDIR / "Gutschein_Entwurf2_Papier.pdf")
-    design_ticket(OUTDIR / "Gutschein_Entwurf3_Ticket.pdf")
-    design_nachtblau(OUTDIR / "Gutschein_Entwurf10_Nachtblau_Logos.pdf", logos=True)
-    design_papier(OUTDIR / "Gutschein_Entwurf11_Papier_Logos.pdf", logos=True)
-    design_ticket(OUTDIR / "Gutschein_Entwurf12_Ticket_Logos.pdf", logos=True)
+    from build_gutschein_geschenk import design_geschenk
+
+    design_geschenk(OUTDIR / "Gutschein_Entwurf5_Geschenkband.pdf")
+    design_nachtblau(OUTDIR / "Gutschein_Entwurf10_Nachtblau_Logos.pdf")
+    design_papier(OUTDIR / "Gutschein_Entwurf11_Papier_Logos.pdf")
+    design_ticket(OUTDIR / "Gutschein_Entwurf12_Ticket_Logos.pdf")
     print("OK:", *sorted(p.name for p in OUTDIR.glob("*.pdf")))

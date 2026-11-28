@@ -3,6 +3,7 @@
 
 Aufruf:  python scripts/prepare_brand_logos.py <ordner_mit_originallogos>
 Ergebnis: assets/img/brands/<name>.png (zugeschnitten, max. 700 px breit)
+Zusätzlich zu scripts/requirements.txt benötigt: cairosvg und numpy.
 """
 import io
 import sys
@@ -16,7 +17,7 @@ SRC = Path(sys.argv[1])
 OUT = Path(__file__).resolve().parent.parent / "assets/img/brands"
 OUT.mkdir(parents=True, exist_ok=True)
 INVERT = {"tourna", "yonex"}  # weißes Motiv auf farbigem Feld -> das weiße Motiv als Logo
-CUTOUT = {"stringlab"}  # dunkle Schrift auf Fläche -> Schrift als Aussparung
+LETTERING = {"stringlab"}  # dunkler Schriftzug auf gelber Fläche
 
 
 def load(p):
@@ -25,21 +26,21 @@ def load(p):
     return Image.open(p).convert("RGBA")
 
 
-def mask_of(img, invert, cutout=False):
+def mask_of(img, invert, lettering=False):
     a = np.asarray(img).astype(float)
     alpha = a[..., 3]
     rgb = a[..., :3]
     if invert:
         lum = rgb.mean(axis=2)
         return np.clip((lum - 150) * 255 / 60, 0, 255) * (alpha / 255)
+    if lettering:
+        lum = rgb.mean(axis=2)
+        return np.clip((130 - lum) * 255 / 35, 0, 255) * (alpha / 255)
     if (alpha < 250).mean() > 0.05:
         return alpha
     corner = rgb[:4, :4].reshape(-1, 3).mean(axis=0)
     diff = np.abs(rgb - corner).max(axis=2)
-    m = np.clip((diff - 25) * 255 / 70, 0, 255)
-    if cutout:
-        m *= np.clip((rgb.mean(axis=2) - 80) / 40, 0, 1)
-    return m
+    return np.clip((diff - 25) * 255 / 70, 0, 255)
 
 
 for p in sorted(SRC.iterdir()):
@@ -50,7 +51,7 @@ for p in sorted(SRC.iterdir()):
             "head_logo.svg": "head", "wilson-logo.svg": "wilson", "luxilon-logo-white": "luxilon",
             "restring_1200x1200": "restring", "diadem_logo_teal_stacked": "diadem",
             "tecnifibre_logo": "tecnifibre", "silvesterlogo": "silvester"}.get(stem, stem)
-    m = Image.fromarray(mask_of(load(p), name in INVERT, name in CUTOUT).astype("uint8"), "L")
+    m = Image.fromarray(mask_of(load(p), name in INVERT, name in LETTERING).astype("uint8"), "L")
     box = m.point(lambda v: 255 if v > 40 else 0).getbbox()
     if not box:
         print("leer:", p.name)
