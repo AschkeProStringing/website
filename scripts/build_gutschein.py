@@ -21,7 +21,6 @@ from reportlab.platypus import Paragraph
 from reportlab.graphics import renderPDF
 from reportlab.graphics.barcode.qr import QrCodeWidget
 from reportlab.graphics.shapes import Drawing
-from reportlab.lib.utils import ImageReader
 from PIL import Image
 from svglib.svglib import svg2rlg
 
@@ -67,28 +66,51 @@ def draw_svg(c, path, x, y, width):
 
 
 BRAND_DIR = ROOT / "assets/img/brands"
+_brand_shapes = {}
 
 
 def brand_logos(c, x0, y0, x1, y1, color, alpha=0.06, cell=(34 * mm, 19 * mm), angle=-10,
-                background=None):
-    """Herstellerlogos als sehr schwaches Hintergrundmuster (einfarbig getönt, versetztes Raster)."""
+                background=NAVY0):
+    """Zeichnet die Herstellerlogos als dezente, druckfreundliche Vektorformen."""
     files = sorted(BRAND_DIR.glob("*.png"))
     if not files:
         raise FileNotFoundError(f"Keine Herstellerlogos in {BRAND_DIR}")
     tinted = []
     for f in files:
-        m = Image.open(f).convert("L")
-        m = m.point(lambda v: int(v * alpha))
-        foreground = (round(color.red * 255), round(color.green * 255), round(color.blue * 255))
-        if background is None:
-            img = Image.new("RGBA", m.size, (*foreground, 0))
-            img.putalpha(m)
-        else:
-            base = Image.new("RGB", m.size, (
-                round(background.red * 255), round(background.green * 255), round(background.blue * 255)))
-            ink = Image.new("RGB", m.size, foreground)
-            img = Image.composite(ink, base, m)
-        tinted.append((ImageReader(img), m.width / m.height))
+        if f not in _brand_shapes:
+            mask = Image.open(f).convert("L")
+            width = min(mask.width, 280)
+            height = max(1, round(mask.height * width / mask.width))
+            mask = mask.resize((width, height), Image.Resampling.LANCZOS).point(
+                lambda value: 255 if value >= 128 else 0)
+            pixels = mask.load()
+            active = {}
+            rectangles = []
+            for row in range(height):
+                runs = []
+                start = None
+                for col in range(width):
+                    if pixels[col, row] and start is None:
+                        start = col
+                    elif not pixels[col, row] and start is not None:
+                        runs.append((start, col))
+                        start = None
+                if start is not None:
+                    runs.append((start, width))
+                run_set = set(runs)
+                for run, top in active.items():
+                    if run not in run_set:
+                        rectangles.append((run[0], top, run[1], row))
+                active = {run: active.get(run, row) for run in runs}
+            rectangles.extend((run[0], top, run[1], height) for run, top in active.items())
+            _brand_shapes[f] = (width, height, rectangles)
+        mask_width, mask_height, rectangles = _brand_shapes[f]
+        tinted.append((mask_width, mask_height, rectangles, mask_width / mask_height))
+    fill = colors.Color(
+        color.red * alpha + background.red * (1 - alpha),
+        color.green * alpha + background.green * (1 - alpha),
+        color.blue * alpha + background.blue * (1 - alpha),
+    )
     c.saveState()
     p = c.beginPath()
     p.rect(x0, y0, x1 - x0, y1 - y0)
@@ -101,11 +123,17 @@ def brand_logos(c, x0, y0, x1, y1, color, alpha=0.06, cell=(34 * mm, 19 * mm), a
     while y < span / 2:
         x, k = -span / 2 - (r % 2) * cw / 2, r * 7
         while x < span / 2:
-            img, ratio = tinted[k % n]
+            mask_width, mask_height, rectangles, ratio = tinted[k % n]
             w = min(cw * 0.78, ch * 0.78 * ratio)
             hh = w / ratio
-            c.drawImage(img, x + (cw - w) / 2, y + (ch - hh) / 2, w, hh,
-                        mask="auto" if background is None else None)
+            left = x + (cw - w) / 2
+            bottom = y + (ch - hh) / 2
+            path = c.beginPath()
+            for x0, y0, x1, y1 in rectangles:
+                path.rect(left + x0 * w / mask_width, bottom + (mask_height - y1) * hh / mask_height,
+                          (x1 - x0) * w / mask_width, (y1 - y0) * hh / mask_height)
+            c.setFillColor(fill)
+            c.drawPath(path, stroke=0, fill=1)
             x += cw
             k += 1
         y += ch
