@@ -308,15 +308,15 @@ def design_nachtblau(path):
 # --------------------------------------------------------------------------
 # Entwurf 11 – „Papier & Navy“ mit Logos
 # --------------------------------------------------------------------------
-def design_papier(path):
+def design_papier(path, logo_alpha=0.07, number=11):
     w, h = A4
     c = rl_canvas.Canvas(str(path), pagesize=(w, h))
-    c.setTitle("Gutschein – Aschke Besaitungsservice (Entwurf 11: Papier & Navy)")
+    c.setTitle(f"Gutschein – Aschke Besaitungsservice (Entwurf {number}: Papier & Navy)")
     c.setAuthor(site["owner"])
     c.setFillColor(PAPER)
     c.rect(0, 0, w, h, stroke=0, fill=1)
     band = 62 * mm
-    brand_logos(c, 0, 11 * mm, w, h - band, NAVY, 0.07, background=PAPER)
+    brand_logos(c, 0, 11 * mm, w, h - band, NAVY, logo_alpha, background=PAPER)
     # Kopfband
     c.setFillColor(NAVY)
     c.rect(0, h - band, w, band, stroke=0, fill=1)
@@ -372,15 +372,15 @@ def design_papier(path):
 # --------------------------------------------------------------------------
 # Entwurf 12 – „Ticket“ mit Logos
 # --------------------------------------------------------------------------
-def design_ticket(path):
+def design_ticket(path, logo_alpha=0.07, number=12):
     w, h = landscape(A4)
     c = rl_canvas.Canvas(str(path), pagesize=(w, h))
-    c.setTitle("Gutschein – Aschke Besaitungsservice (Entwurf 12: Ticket)")
+    c.setTitle(f"Gutschein – Aschke Besaitungsservice (Entwurf {number}: Ticket)")
     c.setAuthor(site["owner"])
     c.setFillColor(LIGHT)
     c.rect(0, 0, w, h, stroke=0, fill=1)
     pw = 88 * mm
-    brand_logos(c, pw, 0, w, h, NAVY, 0.07, background=LIGHT)
+    brand_logos(c, pw, 0, w, h, NAVY, logo_alpha, background=LIGHT)
     # linkes dunkles Panel
     c.setFillColor(NAVY)
     c.rect(0, 0, pw, h, stroke=0, fill=1)
@@ -438,6 +438,10 @@ if __name__ == "__main__":
         (design_nachtblau, "Gutschein_Entwurf10_Nachtblau_Logos.pdf"),
         (design_papier, "Gutschein_Entwurf11_Papier_Logos.pdf"),
         (design_ticket, "Gutschein_Entwurf12_Ticket_Logos.pdf"),
+        (lambda path: design_papier(path, logo_alpha=0.12, number=13),
+         "Gutschein_Entwurf13_Papier_Logos_dunkler.pdf"),
+        (lambda path: design_ticket(path, logo_alpha=0.12, number=14),
+         "Gutschein_Entwurf14_Ticket_Logos_dunkler.pdf"),
     ]
     for design, filename in designs:
         design(OUTDIR / filename)

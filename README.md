@@ -78,10 +78,10 @@ Hinweise: Der Commit löst automatisch den Build aus (Tab *Actions*, grüner Hak
 python -m http.server 8000          # http://localhost:8000
 pip install -r scripts/requirements.txt
 python scripts/build_pdf.py         # erzeugt AschkeBesaitungsserviceAngebot.pdf
-python scripts/build_gutschein.py   # erzeugt Gutschein-Entwürfe 5 und 10–12 in gutschein/
+python scripts/build_gutschein.py   # erzeugt Gutschein-Entwürfe 5 und 10–14 in gutschein/
 ```
 
-Die Gutscheine sind ausfüllbar und enthalten QR-Codes zum Angebots-PDF und zur Produktübersicht. Das ebenfalls erzeugte `gutschein/gutscheine.zip` enthält ausschließlich die vier PDFs im Ordner `gutscheine/`. Die vorbereiteten Herstellerlogos liegen in `assets/img/brands/`.
+Die Gutscheine sind ausfüllbar und enthalten QR-Codes zum Angebots-PDF und zur Produktübersicht. Die hellen Varianten 13 und 14 haben gegenüber 11 und 12 um fünf Prozentpunkte dunklere Logos. Das ebenfalls erzeugte `gutschein/gutscheine.zip` enthält ausschließlich die sechs PDFs im Ordner `gutscheine/`. Die vorbereiteten Herstellerlogos liegen in `assets/img/brands/`.
 
 ## Vorschau ansehen (ohne Veröffentlichung)
 
