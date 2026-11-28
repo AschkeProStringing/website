@@ -8,6 +8,7 @@ Die Felder (Name, Wert, Datum, Gültigkeit …) sind im PDF ausfüllbar; die Unt
 import json
 import sys
 from pathlib import Path
+from zipfile import ZIP_DEFLATED, ZipFile
 
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4, landscape
@@ -103,11 +104,11 @@ def brand_logos(c, x0, y0, x1, y1, color, alpha=0.06, cell=(34 * mm, 19 * mm), a
     c.restoreState()
 
 
-def qr_links(c, x1, x2, y):
+def qr_links(c, first, second):
     """Zwei lesbare QR-Codes mit weißem Rand und Beschriftung."""
-    for left, url, caption in [
-        (x1, site["website"] + "AschkeBesaitungsserviceAngebot.pdf", "ANGEBOTS-PDF"),
-        (x2, site["website"] + "#produkte", "PRODUKTE"),
+    for (left, y), url, caption in [
+        (first, site["website"] + "AschkeBesaitungsserviceAngebot.pdf", "ANGEBOTS-PDF"),
+        (second, site["website"] + "#produkte", "PRODUKTE"),
     ]:
         size = 23 * mm
         c.setFillColor(colors.white)
@@ -235,7 +236,7 @@ def design_nachtblau(path):
     lw = 62 * mm
     lh = lw * 314 / 534
     draw_svg(c, LOGO, 18 * mm, h - 14 * mm - lh, lw)
-    qr_links(c, 99 * mm, 127 * mm, 156 * mm)
+    qr_links(c, (87 * mm, 156 * mm), (150 * mm, 156 * mm))
     c.setFillColor(ORANGE)
     c.setFont("Sansation", 44)
     c.drawRightString(w - 18 * mm, h - 33 * mm, "GUTSCHEIN")
@@ -288,7 +289,7 @@ def design_papier(path):
     lh = lw * 314 / 534
     draw_svg(c, LOGO, (w - lw) / 2, h - 6 * mm - lh, lw)
     # Links und rechts des Logos bleiben die QR-Codes frei vom Titel.
-    qr_links(c, 15 * mm, 172 * mm, 250 * mm)
+    qr_links(c, (15 * mm, 250 * mm), (172 * mm, 250 * mm))
     # Titel
     c.setFillColor(INK)
     c.setFont("Sansation", 40)
@@ -369,7 +370,7 @@ def design_ticket(path):
     c.setFillColor(NAVY)
     c.setFont("Sansation", 11)
     c.drawString(rx, h - 20 * mm, "Ein Geschenk für alle Leistungen")
-    qr_links(c, 221 * mm, 249 * mm, 176 * mm)
+    qr_links(c, (250 * mm, 176 * mm), (250 * mm, 20 * mm))
     c.setFillColor(GREY)
     c.setFont("Helvetica", 8.5)
     c.drawString(rx, h - 26 * mm, "Besaitung · Griffbänder · Schlägertuning · Vermessung")
@@ -395,8 +396,15 @@ def design_ticket(path):
 if __name__ == "__main__":
     from build_gutschein_geschenk import design_geschenk
 
-    design_geschenk(OUTDIR / "Gutschein_Entwurf5_Geschenkband.pdf")
-    design_nachtblau(OUTDIR / "Gutschein_Entwurf10_Nachtblau_Logos.pdf")
-    design_papier(OUTDIR / "Gutschein_Entwurf11_Papier_Logos.pdf")
-    design_ticket(OUTDIR / "Gutschein_Entwurf12_Ticket_Logos.pdf")
-    print("OK:", *sorted(p.name for p in OUTDIR.glob("*.pdf")))
+    designs = [
+        (design_geschenk, "Gutschein_Entwurf5_Geschenkband.pdf"),
+        (design_nachtblau, "Gutschein_Entwurf10_Nachtblau_Logos.pdf"),
+        (design_papier, "Gutschein_Entwurf11_Papier_Logos.pdf"),
+        (design_ticket, "Gutschein_Entwurf12_Ticket_Logos.pdf"),
+    ]
+    for design, filename in designs:
+        design(OUTDIR / filename)
+    with ZipFile(OUTDIR / "gutscheine.zip", "w", ZIP_DEFLATED) as archive:
+        for _, filename in designs:
+            archive.write(OUTDIR / filename, f"gutscheine/{filename}")
+    print("OK:", *(name for _, name in designs), "gutscheine.zip")

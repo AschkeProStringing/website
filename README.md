@@ -81,7 +81,7 @@ python scripts/build_pdf.py         # erzeugt AschkeBesaitungsserviceAngebot.pdf
 python scripts/build_gutschein.py   # erzeugt Gutschein-Entwürfe 5 und 10–12 in gutschein/
 ```
 
-Die Gutscheine sind ausfüllbar. Entwürfe 10–12 enthalten QR-Codes zum Angebots-PDF und zur Produktübersicht; Entwurf 5 trägt das Geschenkband. Die vorbereiteten Herstellerlogos liegen in `assets/img/brands/`.
+Die Gutscheine sind ausfüllbar und enthalten QR-Codes zum Angebots-PDF und zur Produktübersicht. Das ebenfalls erzeugte `gutschein/gutscheine.zip` enthält ausschließlich die vier PDFs im Ordner `gutscheine/`. Die vorbereiteten Herstellerlogos liegen in `assets/img/brands/`.
 
 ## Vorschau ansehen (ohne Veröffentlichung)
 
