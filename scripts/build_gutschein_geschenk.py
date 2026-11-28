@@ -60,7 +60,7 @@ def design_geschenk(path):
         t = i / 59
         c.setFillColorRGB(*(a + (b - a) * t for a, b in zip(start.rgb(), g.NAVY0.rgb())))
         c.rect(0, h * i / 60, w, h / 60 + 0.5, stroke=0, fill=1)
-    g.brand_logos(c, 0, 0, w, h, colors.white, 0.07)
+    g.brand_logos(c, 0, 0, w, h, colors.white, 0.12)
 
     bx = w / 2 - 9 * mm
     c.setFillColor(g.ORANGE)

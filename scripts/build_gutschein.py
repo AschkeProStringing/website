@@ -253,7 +253,7 @@ def design_nachtblau(path):
     c.setAuthor(site["owner"])
     c.setFillColor(NAVY)
     c.rect(0, 0, w, h, stroke=0, fill=1)
-    brand_logos(c, 0, 0, w, h, colors.white, 0.07, background=NAVY)
+    brand_logos(c, 0, 0, w, h, colors.white, 0.12, background=NAVY)
     c.setFillColor(ORANGE)
     c.rect(0, h - 4 * mm, w, 4 * mm, stroke=0, fill=1)
     c.rect(0, 0, w, 1.6 * mm, stroke=0, fill=1)
