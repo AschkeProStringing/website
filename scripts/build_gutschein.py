@@ -61,39 +61,6 @@ def draw_svg(c, path, x, y, width):
     return d.height * k
 
 
-BRANDS = sorted({p["brand"] for p in json.loads((ROOT / "data/products.json").read_text(encoding="utf-8"))["products"]},
-                key=str.lower)
-
-
-def brand_watermark(c, x0, y0, x1, y1, color, alpha=0.07, size=15, angle=-12):
-    """Dezentes Muster aus den Herstellernamen als Hintergrund (versetzte Reihen, leicht gedreht)."""
-    c.saveState()
-    p = c.beginPath()
-    p.rect(x0, y0, x1 - x0, y1 - y0)
-    c.clipPath(p, stroke=0, fill=0)
-    c.setFillColor(color)
-    c.setFillAlpha(alpha)
-    c.setFont("Sansation", size)
-    c.translate((x0 + x1) / 2, (y0 + y1) / 2)
-    c.rotate(angle)
-    gap, row_h = 12 * mm, size * 2.6
-    span = max(x1 - x0, y1 - y0) * 1.3
-    names = [b.upper() for b in BRANDS]
-    r = 0
-    y = -span / 2
-    while y < span / 2:
-        x = -span / 2 - (r % 2) * 25 * mm
-        i = r * 5
-        while x < span / 2:
-            n = names[i % len(names)]
-            c.drawString(x, y, n)
-            x += c.stringWidth(n, "Sansation", size) + gap
-            i += 1
-        y += row_h
-        r += 1
-    c.restoreState()
-
-
 def para(c, text, x, y_top, width, size=7.6, color=INK, leading=None, font="Helvetica"):
     """Zeichnet einen Absatz mit Oberkante y_top, gibt die Höhe zurück."""
     st = ParagraphStyle("p", fontName=font, fontSize=size, leading=leading or size * 1.38, textColor=color)
@@ -184,7 +151,6 @@ def design_nachtblau(path):
     c.setAuthor(site["owner"])
     c.setFillColor(NAVY)
     c.rect(0, 0, w, h, stroke=0, fill=1)
-    brand_watermark(c, 0, 0, w, h, LIGHT, 0.055)
     c.setFillColor(ORANGE)
     c.rect(0, h - 4 * mm, w, 4 * mm, stroke=0, fill=1)
     c.rect(0, 0, w, 1.6 * mm, stroke=0, fill=1)
@@ -245,9 +211,8 @@ def design_papier(path):
     c.setAuthor(site["owner"])
     c.setFillColor(PAPER)
     c.rect(0, 0, w, h, stroke=0, fill=1)
-    band = 62 * mm
-    brand_watermark(c, 0, 11 * mm, w, h - band, NAVY, 0.04)
     # Kopfband
+    band = 62 * mm
     c.setFillColor(NAVY)
     c.rect(0, h - band, w, band, stroke=0, fill=1)
     c.setFillColor(ORANGE)
@@ -307,9 +272,8 @@ def design_ticket(path):
     c.setAuthor(site["owner"])
     c.setFillColor(LIGHT)
     c.rect(0, 0, w, h, stroke=0, fill=1)
-    pw = 88 * mm
-    brand_watermark(c, pw, 0, w, h, NAVY, 0.04)
     # linkes dunkles Panel
+    pw = 88 * mm
     c.setFillColor(NAVY)
     c.rect(0, 0, pw, h, stroke=0, fill=1)
     c.setFillColor(ORANGE)
