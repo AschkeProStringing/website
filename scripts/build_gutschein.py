@@ -18,6 +18,8 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen import canvas as rl_canvas
 from reportlab.platypus import Paragraph
 from reportlab.graphics import renderPDF
+from reportlab.lib.utils import ImageReader
+from PIL import Image
 from svglib.svglib import svg2rlg
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -59,6 +61,42 @@ def draw_svg(c, path, x, y, width):
     d.scale(k, k)
     renderPDF.draw(d, c, x, y)
     return d.height * k
+
+
+BRAND_DIR = ROOT / "assets/img/brands"
+
+
+def brand_logos(c, x0, y0, x1, y1, color, alpha=0.06, cell=(34 * mm, 19 * mm), angle=-10):
+    """Herstellerlogos als sehr schwaches Hintergrundmuster (einfarbig getönt, versetztes Raster)."""
+    files = sorted(BRAND_DIR.glob("*.png"))
+    tinted = []
+    for f in files:
+        m = Image.open(f).convert("L")
+        m = m.point(lambda v: int(v * alpha))
+        img = Image.new("RGBA", m.size, (round(color.red * 255), round(color.green * 255), round(color.blue * 255), 0))
+        img.putalpha(m)
+        tinted.append((ImageReader(img), m.width / m.height))
+    c.saveState()
+    p = c.beginPath()
+    p.rect(x0, y0, x1 - x0, y1 - y0)
+    c.clipPath(p, stroke=0, fill=0)
+    c.translate((x0 + x1) / 2, (y0 + y1) / 2)
+    c.rotate(angle)
+    span = max(x1 - x0, y1 - y0) * 1.3
+    cw, ch = cell
+    n, r, y = len(tinted), 0, -span / 2
+    while y < span / 2:
+        x, k = -span / 2 - (r % 2) * cw / 2, r * 7
+        while x < span / 2:
+            img, ratio = tinted[k % n]
+            w = min(cw * 0.78, ch * 0.78 * ratio)
+            hh = w / ratio
+            c.drawImage(img, x + (cw - w) / 2, y + (ch - hh) / 2, w, hh, mask="auto")
+            x += cw
+            k += 1
+        y += ch
+        r += 1
+    c.restoreState()
 
 
 def para(c, text, x, y_top, width, size=7.6, color=INK, leading=None, font="Helvetica"):
@@ -144,13 +182,15 @@ def footer_text():
 # --------------------------------------------------------------------------
 # Entwurf 1 – „Nachtblau“: dunkles Website-/Angebots-Design, Querformat
 # --------------------------------------------------------------------------
-def design_nachtblau(path):
+def design_nachtblau(path, logos=False):
     w, h = landscape(A4)
     c = rl_canvas.Canvas(str(path), pagesize=(w, h))
-    c.setTitle("Gutschein – Aschke Besaitungsservice (Entwurf 1: Nachtblau)")
+    c.setTitle("Gutschein – Aschke Besaitungsservice (Entwurf %s: Nachtblau)" % (10 if logos else 1))
     c.setAuthor(site["owner"])
     c.setFillColor(NAVY)
     c.rect(0, 0, w, h, stroke=0, fill=1)
+    if logos:
+        brand_logos(c, 0, 0, w, h, colors.white, 0.07)
     c.setFillColor(ORANGE)
     c.rect(0, h - 4 * mm, w, 4 * mm, stroke=0, fill=1)
     c.rect(0, 0, w, 1.6 * mm, stroke=0, fill=1)
@@ -204,15 +244,17 @@ def design_nachtblau(path):
 # --------------------------------------------------------------------------
 # Entwurf 2 – „Papier & Navy“: helles, druckfreundliches Hochformat
 # --------------------------------------------------------------------------
-def design_papier(path):
+def design_papier(path, logos=False):
     w, h = A4
     c = rl_canvas.Canvas(str(path), pagesize=(w, h))
-    c.setTitle("Gutschein – Aschke Besaitungsservice (Entwurf 2: Papier & Navy)")
+    c.setTitle("Gutschein – Aschke Besaitungsservice (Entwurf %s: Papier & Navy)" % (11 if logos else 2))
     c.setAuthor(site["owner"])
     c.setFillColor(PAPER)
     c.rect(0, 0, w, h, stroke=0, fill=1)
-    # Kopfband
     band = 62 * mm
+    if logos:
+        brand_logos(c, 0, 11 * mm, w, h - band, NAVY, 0.07)
+    # Kopfband
     c.setFillColor(NAVY)
     c.rect(0, h - band, w, band, stroke=0, fill=1)
     c.setFillColor(ORANGE)
@@ -265,15 +307,17 @@ def design_papier(path):
 # --------------------------------------------------------------------------
 # Entwurf 3 – „Ticket“: Querformat mit dunklem Seitenstreifen und hellem Feld
 # --------------------------------------------------------------------------
-def design_ticket(path):
+def design_ticket(path, logos=False):
     w, h = landscape(A4)
     c = rl_canvas.Canvas(str(path), pagesize=(w, h))
-    c.setTitle("Gutschein – Aschke Besaitungsservice (Entwurf 3: Ticket)")
+    c.setTitle("Gutschein – Aschke Besaitungsservice (Entwurf %s: Ticket)" % (12 if logos else 3))
     c.setAuthor(site["owner"])
     c.setFillColor(LIGHT)
     c.rect(0, 0, w, h, stroke=0, fill=1)
-    # linkes dunkles Panel
     pw = 88 * mm
+    if logos:
+        brand_logos(c, pw, 0, w, h, NAVY, 0.07)
+    # linkes dunkles Panel
     c.setFillColor(NAVY)
     c.rect(0, 0, pw, h, stroke=0, fill=1)
     c.setFillColor(ORANGE)
@@ -325,4 +369,7 @@ if __name__ == "__main__":
     design_nachtblau(OUTDIR / "Gutschein_Entwurf1_Nachtblau.pdf")
     design_papier(OUTDIR / "Gutschein_Entwurf2_Papier.pdf")
     design_ticket(OUTDIR / "Gutschein_Entwurf3_Ticket.pdf")
+    design_nachtblau(OUTDIR / "Gutschein_Entwurf10_Nachtblau_Logos.pdf", logos=True)
+    design_papier(OUTDIR / "Gutschein_Entwurf11_Papier_Logos.pdf", logos=True)
+    design_ticket(OUTDIR / "Gutschein_Entwurf12_Ticket_Logos.pdf", logos=True)
     print("OK:", *sorted(p.name for p in OUTDIR.glob("*.pdf")))
