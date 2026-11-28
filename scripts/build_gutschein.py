@@ -69,7 +69,8 @@ def draw_svg(c, path, x, y, width):
 BRAND_DIR = ROOT / "assets/img/brands"
 
 
-def brand_logos(c, x0, y0, x1, y1, color, alpha=0.06, cell=(34 * mm, 19 * mm), angle=-10):
+def brand_logos(c, x0, y0, x1, y1, color, alpha=0.06, cell=(34 * mm, 19 * mm), angle=-10,
+                background=None):
     """Herstellerlogos als sehr schwaches Hintergrundmuster (einfarbig getönt, versetztes Raster)."""
     files = sorted(BRAND_DIR.glob("*.png"))
     if not files:
@@ -78,8 +79,15 @@ def brand_logos(c, x0, y0, x1, y1, color, alpha=0.06, cell=(34 * mm, 19 * mm), a
     for f in files:
         m = Image.open(f).convert("L")
         m = m.point(lambda v: int(v * alpha))
-        img = Image.new("RGBA", m.size, (round(color.red * 255), round(color.green * 255), round(color.blue * 255), 0))
-        img.putalpha(m)
+        foreground = (round(color.red * 255), round(color.green * 255), round(color.blue * 255))
+        if background is None:
+            img = Image.new("RGBA", m.size, (*foreground, 0))
+            img.putalpha(m)
+        else:
+            base = Image.new("RGB", m.size, (
+                round(background.red * 255), round(background.green * 255), round(background.blue * 255)))
+            ink = Image.new("RGB", m.size, foreground)
+            img = Image.composite(ink, base, m)
         tinted.append((ImageReader(img), m.width / m.height))
     c.saveState()
     p = c.beginPath()
@@ -96,7 +104,8 @@ def brand_logos(c, x0, y0, x1, y1, color, alpha=0.06, cell=(34 * mm, 19 * mm), a
             img, ratio = tinted[k % n]
             w = min(cw * 0.78, ch * 0.78 * ratio)
             hh = w / ratio
-            c.drawImage(img, x + (cw - w) / 2, y + (ch - hh) / 2, w, hh, mask="auto")
+            c.drawImage(img, x + (cw - w) / 2, y + (ch - hh) / 2, w, hh,
+                        mask="auto" if background is None else None)
             x += cw
             k += 1
         y += ch
@@ -216,7 +225,7 @@ def design_nachtblau(path):
     c.setAuthor(site["owner"])
     c.setFillColor(NAVY)
     c.rect(0, 0, w, h, stroke=0, fill=1)
-    brand_logos(c, 0, 0, w, h, colors.white, 0.07)
+    brand_logos(c, 0, 0, w, h, colors.white, 0.07, background=NAVY)
     c.setFillColor(ORANGE)
     c.rect(0, h - 4 * mm, w, 4 * mm, stroke=0, fill=1)
     c.rect(0, 0, w, 1.6 * mm, stroke=0, fill=1)
@@ -279,7 +288,7 @@ def design_papier(path):
     c.setFillColor(PAPER)
     c.rect(0, 0, w, h, stroke=0, fill=1)
     band = 62 * mm
-    brand_logos(c, 0, 11 * mm, w, h - band, NAVY, 0.07)
+    brand_logos(c, 0, 11 * mm, w, h - band, NAVY, 0.07, background=PAPER)
     # Kopfband
     c.setFillColor(NAVY)
     c.rect(0, h - band, w, band, stroke=0, fill=1)
@@ -343,7 +352,7 @@ def design_ticket(path):
     c.setFillColor(LIGHT)
     c.rect(0, 0, w, h, stroke=0, fill=1)
     pw = 88 * mm
-    brand_logos(c, pw, 0, w, h, NAVY, 0.07)
+    brand_logos(c, pw, 0, w, h, NAVY, 0.07, background=LIGHT)
     # linkes dunkles Panel
     c.setFillColor(NAVY)
     c.rect(0, 0, pw, h, stroke=0, fill=1)
