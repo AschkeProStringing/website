@@ -21,7 +21,8 @@ from reportlab.platypus import Paragraph
 from reportlab.graphics import renderPDF
 from reportlab.graphics.barcode.qr import QrCodeWidget
 from reportlab.graphics.shapes import Drawing
-from PIL import Image
+from PIL import Image, ImageChops
+from reportlab.lib.utils import ImageReader
 from svglib.svglib import svg2rlg
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -139,6 +140,33 @@ def brand_logos(c, x0, y0, x1, y1, color, alpha=0.06, cell=(34 * mm, 19 * mm), a
         y += ch
         r += 1
     c.restoreState()
+
+
+_ersa = {}
+
+
+def ersa_badge(c, x, y, width=38 * mm, fill=colors.white):
+    """ERSA-Logo (Professional Stringer) auf heller Plakette; (x, y) ist die linke untere Ecke."""
+    if "img" not in _ersa:
+        src = Image.open(ROOT / "assets/img/site/ersa.jpg").convert("RGB")
+        # Weißen Hintergrund in Transparenz umrechnen, damit die Plakette durchscheint.
+        r, g, b = ImageChops.invert(src).split()
+        alpha = ImageChops.lighter(ImageChops.lighter(r, g), b).point(lambda v: 0 if v < 8 else v)
+        rgba = Image.new("RGBA", src.size)
+        out, pixels, apx = rgba.load(), src.load(), alpha.load()
+        for yy in range(src.height):
+            for xx in range(src.width):
+                al = apx[xx, yy]
+                out[xx, yy] = (0, 0, 0, 0) if not al else tuple(
+                    max(0, round(255 - (255 - v) * 255 / al)) for v in pixels[xx, yy]) + (al,)
+        _ersa["img"] = ImageReader(rgba)
+    pad = 2.2 * mm
+    iw = width - 2 * pad
+    ih = iw * 597 / 1000
+    c.setFillColor(fill)
+    c.roundRect(x, y, width, ih + 2 * pad, 2 * mm, stroke=0, fill=1)
+    c.drawImage(_ersa["img"], x + pad, y + pad, iw, ih, mask="auto")
+    return ih + 2 * pad
 
 
 def qr_links(c, first, second):
@@ -299,6 +327,7 @@ def design_nachtblau(path):
     # Bedingungen + Unterschrift
     conditions(c, lx, 70 * mm, 190 * mm, SILVER, ORANGE)
     signature(c, 222 * mm, 36 * mm, w - 18 * mm - 222 * mm, SILVER, SILVER, LIGHT)
+    ersa_badge(c, w - 18 * mm - 38 * mm, 52 * mm, fill=LIGHT)
     c.setFillColor(SILVER)
     c.setFont("Helvetica", 7)
     c.drawCentredString(w / 2, 12.5 * mm, footer_text())
@@ -360,6 +389,7 @@ def design_papier(path, logo_alpha=0.07, number=11):
     c.setFillColor(ORANGE)
     c.rect(lx - 4 * mm, cy + 6 * mm, 1.2 * mm, ch - 12 * mm, stroke=0, fill=1)
     conditions(c, lx + 2 * mm, cy + ch - 5 * mm, fw - 4 * mm, GREY, INK, size=7.2)
+    ersa_badge(c, 158 * mm, 203 * mm, 34 * mm)
     # Fuß
     c.setFillColor(NAVY)
     c.rect(0, 0, w, 11 * mm, stroke=0, fill=1)
@@ -424,6 +454,7 @@ def design_ticket(path, logo_alpha=0.07, number=12):
     line_field(c, "nummer", rx + half + 10 * mm, y - 66 * mm, half, "Gutschein-Nr.", lc, GREY, INK, 13)
     validity(c, rx, y - 92 * mm, half + 12 * mm, INK, lc, GREY, NAVY)
     signature(c, rx + rw - 68 * mm, y - 88 * mm, 68 * mm, lc, GREY, INK)
+    ersa_badge(c, 197 * mm, 18 * mm)
     c.setFillColor(GREY)
     c.setFont("Helvetica", 6.8)
     c.drawString(rx, 8 * mm, footer_text())
