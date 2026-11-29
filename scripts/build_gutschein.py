@@ -145,7 +145,7 @@ def brand_logos(c, x0, y0, x1, y1, color, alpha=0.06, cell=(34 * mm, 19 * mm), a
 _ersa = {}
 
 
-def ersa_badge(c, x, y, width=38 * mm, fill=colors.white):
+def ersa_badge(c, x, y, width=38 * mm, fill=colors.white, opacity=0.85):
     """ERSA-Logo (Professional Stringer) auf heller Plakette; (x, y) ist die linke untere Ecke."""
     if "img" not in _ersa:
         src = Image.open(ROOT / "assets/img/site/ersa.jpg").convert("RGB")
@@ -163,9 +163,12 @@ def ersa_badge(c, x, y, width=38 * mm, fill=colors.white):
     pad = 2.2 * mm
     iw = width - 2 * pad
     ih = iw * 597 / 1000
+    c.saveState()
+    c.setFillAlpha(opacity)
     c.setFillColor(fill)
     c.roundRect(x, y, width, ih + 2 * pad, 2 * mm, stroke=0, fill=1)
     c.drawImage(_ersa["img"], x + pad, y + pad, iw, ih, mask="auto")
+    c.restoreState()
     return ih + 2 * pad
 
 
@@ -389,7 +392,7 @@ def design_papier(path, logo_alpha=0.07, number=11):
     c.setFillColor(ORANGE)
     c.rect(lx - 4 * mm, cy + 6 * mm, 1.2 * mm, ch - 12 * mm, stroke=0, fill=1)
     conditions(c, lx + 2 * mm, cy + ch - 5 * mm, fw - 4 * mm, GREY, INK, size=7.2)
-    ersa_badge(c, 158 * mm, 203 * mm, 34 * mm)
+    ersa_badge(c, 18 * mm, 76.5 * mm, 26 * mm)
     # Fuß
     c.setFillColor(NAVY)
     c.rect(0, 0, w, 11 * mm, stroke=0, fill=1)
@@ -454,7 +457,7 @@ def design_ticket(path, logo_alpha=0.07, number=12):
     line_field(c, "nummer", rx + half + 10 * mm, y - 66 * mm, half, "Gutschein-Nr.", lc, GREY, INK, 13)
     validity(c, rx, y - 92 * mm, half + 12 * mm, INK, lc, GREY, NAVY)
     signature(c, rx + rw - 68 * mm, y - 88 * mm, 68 * mm, lc, GREY, INK)
-    ersa_badge(c, 197 * mm, 18 * mm)
+    ersa_badge(c, (pw - 34 * mm) / 2, 9 * mm, 34 * mm)
     c.setFillColor(GREY)
     c.setFont("Helvetica", 6.8)
     c.drawString(rx, 8 * mm, footer_text())

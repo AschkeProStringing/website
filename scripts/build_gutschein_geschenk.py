@@ -82,7 +82,7 @@ def design_geschenk(path):
     c.setFillColor(g.ORANGE)
     c.circle(w / 2, by + 0.5 * mm, 7 * mm, stroke=0, fill=1)
     g.qr_links(c, (16 * mm, 209 * mm), (171 * mm, 209 * mm))
-    g.ersa_badge(c, w - 16 * mm - 34 * mm, 160 * mm, 34 * mm, fill=g.LIGHT)
+    g.ersa_badge(c, w - 16 * mm - 34 * mm, h - 16 * mm - 22 * mm, 34 * mm, fill=g.LIGHT)
     lw = 74 * mm
     glass(c, w / 2 - 50 * mm, h - 146 * mm, 100 * mm, 88 * mm, 5 * mm)
     g.draw_svg(c, g.LOGO, w / 2 - lw / 2, h - 108 * mm, lw)
