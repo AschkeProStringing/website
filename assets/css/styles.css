@@ -44,7 +44,7 @@ p { margin: 0 0 1em; }
 /* Header */
 .site-header { position: sticky; top: 0; z-index: 50; backdrop-filter: blur(14px); background: rgba(21, 26, 48, .82); border-bottom: 1px solid var(--line); }
 .nav { display: flex; align-items: center; justify-content: space-between; min-height: 68px; gap: 1rem; }
-.brand { display: flex; align-items: center; gap: .7rem; color: var(--text); font-weight: 700; }
+.brand { display: flex; align-items: center; gap: .7rem; color: var(--text); font-family: "Sansation", system-ui, sans-serif; font-weight: 700; }
 .brand:hover { text-decoration: none; }
 .brand img { width: 52px; height: 40px; }
 .brand span b { color: var(--accent); font-weight: 700; }
