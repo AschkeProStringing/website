@@ -262,7 +262,12 @@ def page(canvas, doc):
     canvas.setFillColor(colors.white)
     canvas.setFont("Sansation", 10)
     draw_svg(canvas, ROOT / "assets/img/site/icon.svg", 15 * mm, h - 10.6 * mm, 9.2 * mm)
-    canvas.drawString(26.5 * mm, h - 8 * mm, site["name"])
+    brand, separator, service = site["name"].partition(" ")
+    name_x, name_y = 26.5 * mm, h - 8 * mm
+    canvas.setFillColor(ORANGE)
+    canvas.drawString(name_x, name_y, brand)
+    canvas.setFillColor(colors.white)
+    canvas.drawString(name_x + pdfmetrics.stringWidth(brand + separator, "Sansation", 10), name_y, service)
     canvas.setFont("Sansation", 8)
     canvas.drawRightString(w - 15 * mm, h - 8 * mm, f"Aktuelles Angebot · Stand {updated}")
     canvas.setFillColor(MUTED)
