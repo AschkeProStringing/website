@@ -23,7 +23,7 @@ body {
   font: 400 1rem/1.65 Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
 }
-img { max-width: 100%; display: block; }
+img { max-width: 100%; height: auto; display: block; }
 a { color: var(--accent-2); text-decoration: none; }
 a:hover { text-decoration: underline; }
 h1, h2, h3, .sansation { font-family: "Sansation", system-ui, sans-serif; font-weight: 400; line-height: 1.2; letter-spacing: -.01em; margin: 0 0 .6em; }
@@ -46,7 +46,7 @@ p { margin: 0 0 1em; }
 .nav { display: flex; align-items: center; justify-content: space-between; min-height: 68px; gap: 1rem; }
 .brand { display: flex; align-items: center; gap: .7rem; color: var(--text); font-family: "Sansation", system-ui, sans-serif; font-weight: 700; }
 .brand:hover { text-decoration: none; }
-.brand img { width: 52px; height: 40px; }
+.brand img { width: 52px; }
 .brand span b { color: var(--accent); font-weight: 700; }
 .menu { display: none; list-style: none; margin: 0; padding: 0; }
 .menu a { color: var(--text); padding: .5rem .8rem; border-radius: 10px; font-weight: 500; }
@@ -81,7 +81,7 @@ p { margin: 0 0 1em; }
 .badges { display: flex; flex-wrap: wrap; gap: .6rem; padding: 0; list-style: none; margin: 0; }
 .badges li { border: 1px solid var(--line); background: rgba(255, 255, 255, .03); padding: .4rem .9rem; border-radius: 999px; font-size: .9rem; color: var(--muted); }
 .hero-media { position: relative; }
-.hero-media img.photo { border-radius: var(--radius); box-shadow: var(--shadow); width: 100%; aspect-ratio: 4/3; object-fit: cover; border: 1px solid var(--line); }
+.hero-media img.photo { border-radius: var(--radius); box-shadow: var(--shadow); width: 100%; border: 1px solid var(--line); }
 .hero-media::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius); background: linear-gradient(135deg, rgba(21, 26, 48, .86), rgba(21, 26, 48, .55)); }
 .hero-media .logo-card { position: absolute; z-index: 1; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(70%, 340px); border-radius: 12px; }
 @media (min-width: 900px) { .hero-grid { grid-template-columns: 1.05fr .95fr; } }
@@ -98,7 +98,6 @@ p { margin: 0 0 1em; }
 .card .icon svg { width: 26px; height: 26px; }
 .split { display: grid; gap: 2rem; align-items: center; }
 .split img { border-radius: var(--radius); border: 1px solid var(--line); box-shadow: var(--shadow); width: 100%; }
-#uebergabe .split > img { height: auto; }
 @media (min-width: 900px) { .split { grid-template-columns: 1fr 1fr; } .split.rev > :first-child { order: 2; } }
 .steps { counter-reset: step; display: grid; gap: 1.6rem 1.2rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); padding: 0; list-style: none; margin-top: 2rem; }
 .steps li { counter-increment: step; position: relative; padding: 1.6rem 1.4rem 1.4rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
@@ -107,7 +106,7 @@ p { margin: 0 0 1em; }
 .checks li { padding-left: 1.8rem; position: relative; }
 .checks li::before { content: ""; position: absolute; left: 0; top: .45em; width: 1rem; height: 1rem; border-radius: 50%; background: var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231a1205' stroke-width='4'%3E%3Cpath d='M5 12l5 5 9-10'/%3E%3C/svg%3E") center/70% no-repeat; }
 .gallery { display: grid; grid-template-columns: repeat(2, 1fr); gap: .8rem; margin-top: 2rem; }
-.gallery img { border-radius: 14px; aspect-ratio: 16/10; object-fit: cover; width: 100%; border: 1px solid var(--line); }
+.gallery img { border-radius: 14px; width: 100%; border: 1px solid var(--line); }
 @media (min-width: 700px) { .gallery { grid-template-columns: repeat(4, 1fr); } }
 .ersa { background: #fff; border-radius: 14px; padding: .8rem; max-width: 300px; }
 .brands { display: flex; flex-wrap: wrap; gap: .5rem; padding: 0; list-style: none; margin: 1rem 0 0; }
@@ -263,7 +262,6 @@ textarea { min-height: 110px; resize: vertical; }
 .hero-media .ersa-badge { display: block; background: #fff; border-radius: 16px; padding: 1rem 1.4rem; width: min(100%, 380px); box-shadow: var(--shadow); }
 .hero-media .ersa-badge img { display: block; width: 100%; height: auto; }
 .machine-pics { display: grid; gap: .8rem; }
-.machine-pics img { aspect-ratio: auto; object-fit: cover; }
 .split.machine { margin-bottom: 3rem; }
 .hero h1 { font-size: clamp(1.9rem, 4.6vw, 3.2rem); }
 .hero h1 .h1-sub { display: block; color: var(--text); font-size: .62em; font-weight: 500; margin: .35rem 0 .6rem; }
