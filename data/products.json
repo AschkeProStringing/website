@@ -3357,7 +3357,7 @@
    "color": "weiß",
    "price": 26.0,
    "tags": [
-    "Power"
+    "High Repulsion Power"
    ],
    "image": "assets/img/products/li-ning-no-1-0-65-white.webp",
    "material": "Polyamid",
@@ -3367,17 +3367,17 @@
    ]
   },
   {
-   "id": "yonex-aerobite-0-65-0-61-hybrid",
+   "id": "yonex-aerobite-0-67-0-61-hybrid",
    "category": "saitenrollen-badminton",
    "brand": "Yonex",
-   "name": "Yonex Aerobite 0.65/0.61 Hybrid",
+   "name": "Yonex Aerobite 0.67/0.61 Hybrid",
    "color": "rot-weiß",
    "price": 26.0,
    "tags": [
     "Kontrolle",
     "Spin"
    ],
-   "image": "assets/img/products/yonex-aerobite-0-65-0-61-hybrid.webp",
+   "image": "assets/img/products/yonex-aerobite-0-67-0-61-hybrid.webp",
    "material": "Polyamid",
    "sub": "Polyamid",
    "colorHex": [
@@ -3427,7 +3427,7 @@
    "color": "weiß",
    "price": 25.0,
    "tags": [
-    "Schnellkraft"
+    "Quick Repulsion"
    ],
    "image": "assets/img/products/yonex-exbolt-65-0-65-white.webp",
    "material": "Polyamid",
