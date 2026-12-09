@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-14",
+ "updated": "2026-12-09",
  "categories": [
   {
    "id": "saitenrollen-tennis",
@@ -3350,6 +3350,42 @@
    "image": "assets/img/products/diadem-nova-100-v3.webp"
   },
   {
+   "id": "li-ning-no-1-0-65-white",
+   "category": "saitenrollen-badminton",
+   "brand": "Li-Ning",
+   "name": "Li-Ning No.1 0.65",
+   "color": "weiß",
+   "price": 26.0,
+   "tags": [
+    "Power"
+   ],
+   "image": "assets/img/products/li-ning-no-1-0-65-white.webp",
+   "material": "Polyamid",
+   "sub": "Polyamid",
+   "colorHex": [
+    "#f5f5f5"
+   ]
+  },
+  {
+   "id": "yonex-aerobite-0-65-0-61-hybrid",
+   "category": "saitenrollen-badminton",
+   "brand": "Yonex",
+   "name": "Yonex Aerobite 0.65/0.61 Hybrid",
+   "color": "rot-weiß",
+   "price": 26.0,
+   "tags": [
+    "Kontrolle",
+    "Spin"
+   ],
+   "image": "assets/img/products/yonex-aerobite-0-65-0-61-hybrid.webp",
+   "material": "Polyamid",
+   "sub": "Polyamid",
+   "colorHex": [
+    "#d62828",
+    "#f5f5f5"
+   ]
+  },
+  {
    "id": "yonex-bg-65-0-70",
    "category": "saitenrollen-badminton",
    "brand": "Yonex",
@@ -3381,6 +3417,23 @@
    "sub": "Polyamid",
    "colorHex": [
     "#f4d21f"
+   ]
+  },
+  {
+   "id": "yonex-exbolt-65-0-65-white",
+   "category": "saitenrollen-badminton",
+   "brand": "Yonex",
+   "name": "Yonex Exbolt 65 0.65",
+   "color": "weiß",
+   "price": 25.0,
+   "tags": [
+    "Schnellkraft"
+   ],
+   "image": "assets/img/products/yonex-exbolt-65-0-65-white.webp",
+   "material": "Polyamid",
+   "sub": "Polyamid",
+   "colorHex": [
+    "#f5f5f5"
    ]
   },
   {
