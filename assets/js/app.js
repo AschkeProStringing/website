@@ -95,6 +95,7 @@
       const dd = $('#dd-' + key), btn = $('.cdd-btn', dd), list = $('.cdd-list', dd);
       btn.addEventListener('click', () => { const open = list.hidden; closeMenus(list); list.hidden = !open; btn.setAttribute('aria-expanded', String(open)); });
       list.addEventListener('click', e => {
+        e.stopPropagation(); // Liste wird neu gerendert; der Dokument-Handler würde das Menü sonst schließen
         const li = e.target.closest('li'); if (!li) return;
         const v = li.dataset.v;
         if (!v) state[key].clear(); else if (!state[key].delete(v)) state[key].add(v);
