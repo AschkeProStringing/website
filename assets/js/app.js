@@ -44,14 +44,13 @@
 
   function initCatalog(data, site) {
     const { categories, products } = data;
-    const state = { q: '', brand: '', cat: 'all', tag: '', sort: 'name', material: '', shape: '', color: '', soldout: false };
+    const state = { q: '', cat: 'all', sort: 'name', tagAnd: false, soldout: false, brand: new Set(), tag: new Set(), material: new Set(), shape: new Set(), color: new Set(), diameter: new Set() };
     const materialById = Object.fromEntries(data.materials.map(x => [x.id, x]));
     const shapeById = Object.fromEntries(data.shapes.map(x => [x.id, x]));
     const catById = Object.fromEntries(categories.map(c => [c.id, c]));
     const norm = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
     const brands = [...new Set(products.map(p => p.brand).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'de'));
-    $('#brand').addEventListener('change', e => { state.brand = e.target.value; render(); });
     $('#updated').textContent = 'Stand der Preise und Bestände: ' + new Date(data.updated).toLocaleDateString('de-DE') + '. Änderungen und Irrtümer vorbehalten.';
 
     const catChips = $('#catChips');
@@ -68,29 +67,44 @@
     catSelect.addEventListener('change', e => { state.cat = e.target.value; render(); });
 
     const tags = [...new Set(products.flatMap(p => p.tags || []))].sort((a, b) => a.localeCompare(b, 'de'));
-    $('#tag').addEventListener('change', e => { state.tag = e.target.value; render(); });
 
     $('#search').addEventListener('input', e => { state.q = norm(e.target.value.trim()).replace(/[^a-z0-9.]+/g, ' ').trim(); render(); });
     $('#sort').addEventListener('change', e => { state.sort = e.target.value; render(); });
-    $('#material').addEventListener('change', e => { state.material = e.target.value; render(); });
     const swatchBg = hex => hex.length > 1 ? `linear-gradient(135deg, ${hex[0]} 50%, ${hex[1]} 50%)` : hex[0];
     const colorOpts = new Map();
     products.forEach(p => { if (p.color && !colorOpts.has(p.color)) colorOpts.set(p.color, p.colorHex); });
-    const colorList = $('#colorList'), colorBtn = $('#colorBtn');
-    const colorItem = (val, hex) => `<li role="option" data-v="${esc(val)}" tabindex="-1">${hex ? `<i class="swatch" style="background:${esc(swatchBg(hex))}"></i>` : ''}<span>${esc(val || 'alle')}</span></li>`;
-    const closeColor = () => { colorList.hidden = true; colorBtn.setAttribute('aria-expanded', 'false'); };
-    colorBtn.addEventListener('click', () => { const open = colorList.hidden; colorList.hidden = !open; colorBtn.setAttribute('aria-expanded', String(open)); });
-    colorList.addEventListener('click', e => {
-      const li = e.target.closest('li'); if (!li) return;
-      state.color = li.dataset.v;
-      const hex = colorOpts.get(state.color);
-      colorBtn.innerHTML = `${hex ? `<i class="swatch" style="background:${esc(swatchBg(hex))}"></i>` : ''}<span class="cdd-cur">${esc(state.color || 'alle')}</span>`;
-      closeColor(); render();
+
+    // Saitendurchmesser steckt im Namen (z. B. "Head Lynx 1.25"); Hybride nennen zwei Werte
+    const stringCats = new Set(['saitenrollen-tennis', 'saitensets', 'saitenrollen-badminton', 'saiten-squash']);
+    const diameters = p => stringCats.has(p.category) ? [...new Set([...p.name.matchAll(/(?<![\d.,])(\d[.,]\d{2})(?![\d.,])/g)].map(m => m[1].replace(',', '.')))] : [];
+    const diamLabel = v => v.replace('.', ',') + ' mm';
+    const diameterValues = [...new Set(products.flatMap(diameters))].sort((a, b) => a - b);
+
+    // Mehrfachauswahl: ODER innerhalb eines Filters, UND zwischen verschiedenen Filtern
+    const filters = {
+      brand: { get: p => [p.brand], values: brands.map(v => ({ value: v, label: v })) },
+      tag: { get: p => p.tags || [], values: tags.map(v => ({ value: v, label: v })) },
+      material: { get: p => [p.material], values: data.materials.map(v => ({ value: v.id, label: v.title })) },
+      color: { get: p => [p.color], values: [...colorOpts.keys()].sort((a, b) => a.localeCompare(b, 'de')).map(v => ({ value: v, label: v, hex: colorOpts.get(v) })) },
+      shape: { get: p => [shapeById[p.shape]?.title], values: [...new Set(data.shapes.map(v => v.title))].map(v => ({ value: v, label: v })) },
+      diameter: { get: diameters, values: diameterValues.map(v => ({ value: v, label: diamLabel(v) })) }
+    };
+    const filterKeys = Object.keys(filters);
+    const closeMenus = except => document.querySelectorAll('.cdd-list').forEach(l => { if (l !== except) { l.hidden = true; l.parentElement.querySelector('.cdd-btn').setAttribute('aria-expanded', 'false'); } });
+    filterKeys.forEach(key => {
+      const dd = $('#dd-' + key), btn = $('.cdd-btn', dd), list = $('.cdd-list', dd);
+      btn.addEventListener('click', () => { const open = list.hidden; closeMenus(list); list.hidden = !open; btn.setAttribute('aria-expanded', String(open)); });
+      list.addEventListener('click', e => {
+        const li = e.target.closest('li'); if (!li) return;
+        const v = li.dataset.v;
+        if (!v) state[key].clear(); else if (!state[key].delete(v)) state[key].add(v);
+        render();
+      });
     });
-    document.addEventListener('click', e => { if (!e.target.closest('#colorDd')) closeColor(); });
-    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeColor(); });
+    document.addEventListener('click', e => { if (!e.target.closest('.cdd')) closeMenus(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenus(); });
+    $('#tagAnd').addEventListener('change', e => { state.tagAnd = e.target.checked; render(); });
     $('#soldout').addEventListener('change', e => { state.soldout = e.target.checked; render(); });
-    $('#shape').addEventListener('change', e => { state.shape = e.target.value; render(); });
 
     const stockBadge = p => {
       if (p.stock !== undefined && p.stock <= 0) return '<span class="stock out">Ausverkauft</span>';
@@ -142,21 +156,21 @@
     };
 
     $('#resetFilters').addEventListener('click', () => {
-      Object.assign(state, { brand: '', tag: '', material: '', shape: '', color: '', soldout: false });
-      ['#brand', '#tag', '#material', '#shape'].forEach(i => { $(i).value = ''; });
-      $('#soldout').checked = false;
-      colorBtn.innerHTML = '<span class="cdd-cur">alle</span>';
+      filterKeys.forEach(k => state[k].clear());
+      Object.assign(state, { tagAnd: false, soldout: false });
+      $('#soldout').checked = false; $('#tagAnd').checked = false;
       render();
     });
 
     function matchingProducts(except = '') {
       return products.filter(p => {
         if (except !== 'cat' && state.cat !== 'all' && p.category !== state.cat) return false;
-        if (except !== 'brand' && state.brand && p.brand !== state.brand) return false;
-        if (except !== 'tag' && state.tag && !(p.tags || []).includes(state.tag)) return false;
-        if (except !== 'material' && state.material && p.material !== state.material) return false;
-        if (except !== 'shape' && state.shape && (shapeById[p.shape] || {}).title !== state.shape) return false;
-        if (except !== 'color' && state.color && p.color !== state.color) return false;
+        for (const key of filterKeys) {
+          const sel = state[key];
+          if (key === except || !sel.size) continue;
+          const vals = filters[key].get(p);
+          if (key === 'tag' && state.tagAnd ? ![...sel].every(v => vals.includes(v)) : !vals.some(v => sel.has(v))) return false;
+        }
         if (p.stock === 0 && !state.soldout) return false;
         if (state.q) {
           const hay = ' ' + norm([p.brand, p.name, p.color, p.comment, ...(p.tags || []), catById[p.category].title, p.sub, p.material, p.shape].filter(Boolean).join(' ')).replace(/[^a-z0-9.]+/g, ' ');
@@ -168,20 +182,21 @@
     }
 
     function updateFilterOptions() {
-      const options = (key, values, getValues) => {
-        const available = new Set(matchingProducts(key).flatMap(getValues).filter(Boolean));
-        const select = $('#' + key);
-        select.innerHTML = '<option value="">alle</option>' + values.filter(v => available.has(v.value) || v.value === state[key])
-          .map(v => `<option value="${esc(v.value)}">${esc(v.label)}</option>`).join('');
-        select.value = state[key];
-      };
-      options('brand', brands.map(v => ({ value: v, label: v })), p => p.brand);
-      options('tag', tags.map(v => ({ value: v, label: v })), p => p.tags || []);
-      options('material', data.materials.map(v => ({ value: v.id, label: v.title })), p => p.material);
-      options('shape', [...new Set(data.shapes.map(v => v.title))].map(v => ({ value: v, label: v })), p => shapeById[p.shape]?.title);
-      const colors = new Set(matchingProducts('color').map(p => p.color).filter(Boolean));
-      colorList.innerHTML = colorItem('', null) + [...colorOpts.keys()].filter(c => colors.has(c) || c === state.color)
-        .sort((a, b) => a.localeCompare(b, 'de')).map(c => colorItem(c, colorOpts.get(c))).join('');
+      const swatchHtml = hex => hex ? `<i class="swatch" style="background:${esc(swatchBg(hex))}"></i>` : '';
+      filterKeys.forEach(key => {
+        const f = filters[key], sel = state[key], dd = $('#dd-' + key), list = $('.cdd-list', dd), btn = $('.cdd-btn', dd);
+        const available = new Set(matchingProducts(key).flatMap(f.get).filter(Boolean));
+        const values = f.values.filter(v => available.has(v.value) || sel.has(v.value));
+        dd.hidden = !values.length;
+        const scroll = list.scrollTop;
+        list.innerHTML = `<li role="option" data-v="" aria-selected="${!sel.size}"><span>alle</span></li>` + values.map(v =>
+          `<li role="option" data-v="${esc(v.value)}" aria-selected="${sel.has(v.value)}"><i class="check" aria-hidden="true"></i>${swatchHtml(v.hex)}<span>${esc(v.label)}</span></li>`).join('');
+        list.scrollTop = scroll;
+        const chosen = f.values.filter(v => sel.has(v.value));
+        btn.innerHTML = chosen.length === 1 ? `${swatchHtml(chosen[0].hex)}<span class="cdd-cur">${esc(chosen[0].label)}</span>`
+          : `<span class="cdd-cur">${chosen.length ? chosen.length + ' gewählt' : 'alle'}</span>`;
+      });
+      $('#tagAndWrap').hidden = state.tag.size < 2 && !state.tagAnd;
       const availableCategories = new Set(matchingProducts('cat').map(p => p.category));
       catChips.querySelectorAll('[data-cat]').forEach(button => {
         button.disabled = button.dataset.cat !== 'all' && button.dataset.cat !== state.cat && !availableCategories.has(button.dataset.cat);
@@ -194,7 +209,7 @@
     }
 
     function render() {
-      const active = ['brand', 'tag', 'material', 'shape', 'color'].filter(k => state[k]).length + (state.soldout ? 1 : 0);
+      const active = filterKeys.reduce((n, k) => n + state[k].size, 0) + (state.soldout ? 1 : 0);
       $('#filterBadge').textContent = active; $('#filterBadge').hidden = !active;
       updateFilterOptions();
       const list = matchingProducts();

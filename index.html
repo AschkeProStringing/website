@@ -180,14 +180,31 @@
             <details class="more" id="more">
               <summary>Filter <span class="badge" id="filterBadge" hidden></span></summary>
               <div class="more-body">
-                <label for="brand">Marke <select id="brand"><option value="">alle</option></select></label>
-                <label for="tag">Eigenschaft <select id="tag"><option value="">alle</option></select></label>
-                <label for="material">Material <select id="material"><option value="">alle</option></select></label>
-                <div class="cdd" id="colorDd">Farbe
-                  <button type="button" class="cdd-btn" id="colorBtn" aria-haspopup="listbox" aria-expanded="false"><span class="cdd-cur">alle</span></button>
-                  <ul class="cdd-list" id="colorList" role="listbox" hidden></ul>
+                <div class="cdd" id="dd-brand">Marke
+                  <button type="button" class="cdd-btn" aria-haspopup="listbox" aria-expanded="false"><span class="cdd-cur">alle</span></button>
+                  <ul class="cdd-list" role="listbox" aria-multiselectable="true" hidden></ul>
                 </div>
-                <label for="shape">Form <select id="shape"><option value="">alle</option></select></label>
+                <div class="cdd" id="dd-tag">Eigenschaft
+                  <button type="button" class="cdd-btn" aria-haspopup="listbox" aria-expanded="false"><span class="cdd-cur">alle</span></button>
+                  <ul class="cdd-list" role="listbox" aria-multiselectable="true" hidden></ul>
+                </div>
+                <label id="tagAndWrap" hidden><input type="checkbox" id="tagAnd"> Alle gewählten Eigenschaften (UND)</label>
+                <div class="cdd" id="dd-material">Material
+                  <button type="button" class="cdd-btn" aria-haspopup="listbox" aria-expanded="false"><span class="cdd-cur">alle</span></button>
+                  <ul class="cdd-list" role="listbox" aria-multiselectable="true" hidden></ul>
+                </div>
+                <div class="cdd" id="dd-color">Farbe
+                  <button type="button" class="cdd-btn" aria-haspopup="listbox" aria-expanded="false"><span class="cdd-cur">alle</span></button>
+                  <ul class="cdd-list" role="listbox" aria-multiselectable="true" hidden></ul>
+                </div>
+                <div class="cdd" id="dd-shape">Form
+                  <button type="button" class="cdd-btn" aria-haspopup="listbox" aria-expanded="false"><span class="cdd-cur">alle</span></button>
+                  <ul class="cdd-list" role="listbox" aria-multiselectable="true" hidden></ul>
+                </div>
+                <div class="cdd" id="dd-diameter">Saitendurchmesser
+                  <button type="button" class="cdd-btn" aria-haspopup="listbox" aria-expanded="false"><span class="cdd-cur">alle</span></button>
+                  <ul class="cdd-list" role="listbox" aria-multiselectable="true" hidden></ul>
+                </div>
                 <label><input type="checkbox" id="soldout"> Ausverkauftes anzeigen</label>
                 <button type="button" class="reset" id="resetFilters">Zurücksetzen</button>
               </div>
