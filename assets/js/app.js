@@ -44,7 +44,7 @@
 
   function initCatalog(data, site) {
     const { categories, products } = data;
-    const state = { q: '', cat: 'all', sort: 'name', tagAnd: false, soldout: false, brand: new Set(), tag: new Set(), material: new Set(), shape: new Set(), color: new Set(), diameter: new Set() };
+    const state = { q: '', cat: 'all', sort: 'name', tagAnd: false, soldout: false, brand: new Set(), tag: new Set(), material: new Set(), shape: new Set(), color: new Set(), diameter: new Set(), thickness: new Set() };
     const materialById = Object.fromEntries(data.materials.map(x => [x.id, x]));
     const shapeById = Object.fromEntries(data.shapes.map(x => [x.id, x]));
     const catById = Object.fromEntries(categories.map(c => [c.id, c]));
@@ -80,6 +80,8 @@
     const diamLabel = v => v.replace('.', ',') + ' mm';
     const diameterValues = [...new Set(products.flatMap(diameters))].sort((a, b) => a - b);
 
+    const thicknessValues = [...new Set(products.map(p => p.thickness).filter(Boolean))].sort((a, b) => parseFloat(a.replace(',', '.')) - parseFloat(b.replace(',', '.')));
+
     // Mehrfachauswahl: ODER innerhalb eines Filters, UND zwischen verschiedenen Filtern
     const filters = {
       brand: { get: p => [p.brand], values: brands.map(v => ({ value: v, label: v })) },
@@ -87,7 +89,8 @@
       material: { get: p => [p.material], values: data.materials.map(v => ({ value: v.id, label: v.title })) },
       color: { get: p => [p.color], values: [...colorOpts.keys()].sort((a, b) => a.localeCompare(b, 'de')).map(v => ({ value: v, label: v, hex: colorOpts.get(v) })) },
       shape: { get: p => [shapeById[p.shape]?.title], values: [...new Set(data.shapes.map(v => v.title))].map(v => ({ value: v, label: v })) },
-      diameter: { get: diameters, values: diameterValues.map(v => ({ value: v, label: diamLabel(v) })) }
+      diameter: { get: diameters, values: diameterValues.map(v => ({ value: v, label: diamLabel(v) })) },
+      thickness: { get: p => [p.thickness], values: thicknessValues.map(v => ({ value: v, label: v })) }
     };
     const filterKeys = Object.keys(filters);
     const closeMenus = except => document.querySelectorAll('.cdd-list').forEach(l => { if (l !== except) { l.hidden = true; l.parentElement.querySelector('.cdd-btn').setAttribute('aria-expanded', 'false'); } });
