@@ -215,7 +215,7 @@ def category_table(all_items, items, image_size=13 * mm):
         if p.get("weight"):
             extra = (extra + " – " if extra else "") + esc(p["weight"])
         if p.get("thickness"):
-            extra = (extra + " – " if extra else "") + f"Dicke {esc(p['thickness'])}"
+            extra = (extra + " – " if extra else "") + f"Griffbandstärke {esc(p['thickness'])}"
         name = f"<b>{esc(p['name'])}</b>" + (f"<br/><font size=7 color='#adb0c1'>{extra}</font>" if extra else "")
         row = [thumb(p.get("image"), image_size), Paragraph(name, S["name"])]
         if show_color:
