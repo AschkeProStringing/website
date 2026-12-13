@@ -139,7 +139,7 @@
     const shortName = p => p.name.toLowerCase().startsWith(p.brand.toLowerCase() + ' ') ? p.name.slice(p.brand.length + 1) : p.name;
     const cardHtml = p => {
       const cat = catById[p.category];
-      const meta = [p.colorHex ? '' : p.color, p.weight, p.thickness && 'Griffbandstärke ' + p.thickness].filter(Boolean).join(' · ');
+      const meta = [p.colorHex ? '' : p.color, p.weight, p.thickness && 'Stärke ' + p.thickness].filter(Boolean).join(' · ');
       const sh = p.shape && shapeById[p.shape];
       const props = [swatch(p), p.material ? `<span class="chip-info">${esc(materialById[p.material]?.title || p.material)}</span>` : '',
         sh ? `<span class="chip-info shape" title="Saitenform: ${esc(sh.title)}">${shapeSvg(sh)}${esc(sh.title)}</span>` : ''].join('');
