@@ -7,6 +7,7 @@
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const form = $('#form');
   let site = { email: 'besaitungsservice@aschke.net', whatsapp: 'https://wa.me/491626951862', handover: [] };
+  let products = [];
   let strings = [];
 
   const racketHtml = n => `
@@ -62,6 +63,12 @@
 
   function syncSport() {
     const badminton = form.elements.sport.value === 'Badminton';
+    const categories = {
+      Tennis: ['saitenrollen-tennis', 'saitensets'],
+      Badminton: ['saitenrollen-badminton'],
+      Squash: ['saiten-squash']
+    }[form.elements.sport.value];
+    strings = products.filter(p => categories.includes(p.category) && p.stock !== 0).map(p => p.name);
     const profileRequired = badminton && !$('#existingCustomer').checked;
     form.querySelectorAll('[data-no-badminton]').forEach(el => { el.hidden = badminton; });
     form.querySelectorAll('[data-badminton-only]').forEach(el => { el.hidden = !badminton; });
@@ -74,6 +81,14 @@
       el.options[0].textContent = badminton ? 'entscheide Du' : 'nach Empfehlung';
     });
     form.querySelectorAll('[data-k^="Spannung "]').forEach(el => { el.min = badminton ? '1' : '10'; });
+    form.querySelectorAll('.string-picker').forEach(picker => {
+      const input = $('input', picker), list = $('ul', picker);
+      if (document.activeElement === input) input.dispatchEvent(new Event('input', { bubbles: true }));
+      else {
+        list.hidden = true;
+        input.setAttribute('aria-expanded', 'false');
+      }
+    });
     $('#result').classList.remove('show');
   }
   form.querySelectorAll('[name="sport"]').forEach(el => el.addEventListener('change', syncSport));
@@ -164,10 +179,8 @@
 
   loadData().then(([data, s]) => {
     site = s;
-    strings = data.products.filter(p => ['saitenrollen-tennis', 'saitensets', 'saitenrollen-badminton', 'saiten-squash'].includes(p.category) && p.stock !== 0)
-      .map(p => p.name);
-    const focusedPicker = document.activeElement.closest('.string-picker');
-    if (focusedPicker) document.activeElement.dispatchEvent(new Event('input', { bubbles: true }));
+    products = data.products;
+    syncSport();
     $('#handoverChoices').innerHTML = s.handover.map((h, i) => `<label class="choice"><input type="radio" name="handover" value="${esc(h.title)}" ${i === 0 ? 'checked' : ''}> ${esc(h.title)}</label>`).join('');
   });
 
