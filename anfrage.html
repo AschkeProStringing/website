@@ -35,6 +35,7 @@
     </div>
 
     <form class="questionnaire" id="form" novalidate>
+      <p class="hint">* Pflichtfeld. Telefon / WhatsApp oder E-Mail ist ebenfalls erforderlich.</p>
       <div>
         <label class="choice"><input type="checkbox" id="existingCustomer" aria-controls="billingDetails playerProfile"> Ich bin bereits Kunde und meine Rechnungsadresse und mein Spielerprofil sind unverändert.</label>
         <p class="hint">Bei Änderungen bzgl. Rechnungsadresse oder beantworteter Fragen bitte nicht auswählen und die Angaben ergänzen.</p>
@@ -43,10 +44,10 @@
         <legend>1 · Zu Ihrer Person</legend>
         <div class="row2">
           <div class="field"><label for="name">Name *</label><input id="name" name="name" type="text" autocomplete="name" required></div>
-          <div class="field"><label for="phone">Telefon / WhatsApp</label><input id="phone" name="phone" type="tel" autocomplete="tel"></div>
+          <div class="field"><label for="phone">Telefon / WhatsApp (oder E-Mail) *</label><input id="phone" name="phone" type="tel" autocomplete="tel"></div>
         </div>
         <div class="row2">
-          <div class="field"><label for="email">E-Mail</label><input id="email" name="email" type="email" autocomplete="email"></div>
+          <div class="field"><label for="email">E-Mail (oder Telefon / WhatsApp) *</label><input id="email" name="email" type="email" autocomplete="email"></div>
           <div class="field"><label for="contactWay">Bevorzugter Kontaktweg</label>
             <select id="contactWay" name="contactWay"><option>WhatsApp</option><option>E-Mail</option><option>Telefon</option></select></div>
         </div>
@@ -66,21 +67,22 @@
       </fieldset>
 
       <fieldset id="playerProfile">
-        <legend>2 · Spielerprofil (optional – hilft bei der Saitenempfehlung)</legend>
+        <legend>2 · Spielerprofil (hilft bei der Saitenempfehlung)</legend>
         <div class="row2">
-          <div class="field"><label for="level">Spielstärke</label>
+          <div class="field"><label for="level">Spielstärke<span data-badminton-only hidden> *</span></label>
             <select id="level" name="level"><option value="">keine Angabe</option><option>Anfänger</option><option>Freizeitspieler</option><option>Clubspieler / Ligaspieler</option><option>Turnierspieler</option></select></div>
-          <div class="field"><label for="freq">Spielhäufigkeit</label>
+          <div class="field"><label for="freq">Spielhäufigkeit<span data-badminton-only hidden> *</span></label>
             <select id="freq" name="freq"><option value="">keine Angabe</option><option>weniger als 1× pro Woche</option><option>1–2× pro Woche</option><option>3–4× pro Woche</option><option>öfter</option></select></div>
         </div>
-        <div class="field"><span class="lbl">Arm- oder Schulterprobleme?</span><div class="choices"><label class="choice"><input type="radio" name="arm" value="Ja"> Ja</label><label class="choice"><input type="radio" name="arm" value="Nein"> Nein</label></div><span class="hint">Dann empfehle ich eine komfortable, armschonende Saite.</span></div>
-        <div class="field"><span class="lbl">Wünschst du dir mehr Kontrolle oder Power?</span><div class="choices"><label class="choice"><input type="radio" name="power" value="Mehr Kontrolle"> Mehr Kontrolle</label><label class="choice"><input type="radio" name="power" value="Mehr Power"> Mehr Power</label></div></div>
-        <div class="field"><span class="lbl">Spielst du eher mit Spin (starke Wischbewegung über den Ball) oder flache Bälle?</span><div class="choices"><label class="choice"><input type="radio" name="spin" value="Eher Spin"> Eher Spin</label><label class="choice"><input type="radio" name="spin" value="Eher flach"> Eher flach</label></div></div>
+        <div class="field"><span class="lbl">Arm- oder Schulterprobleme?<span data-badminton-only hidden> *</span></span><div class="choices"><label class="choice"><input type="radio" id="armJa" name="arm" value="Ja"> Ja</label><label class="choice"><input type="radio" name="arm" value="Nein"> Nein</label></div><span class="hint">Dann empfehle ich eine komfortable, armschonende Saite.</span></div>
+        <div class="field" data-no-badminton><span class="lbl">Wünschst du dir mehr Kontrolle oder Power?</span><div class="choices"><label class="choice"><input type="radio" name="power" value="Mehr Kontrolle"> Mehr Kontrolle</label><label class="choice"><input type="radio" name="power" value="Mehr Power"> Mehr Power</label></div></div>
+        <div class="field" data-no-badminton><span class="lbl">Spielst du eher mit Spin (starke Wischbewegung über den Ball) oder flache Bälle?</span><div class="choices"><label class="choice"><input type="radio" name="spin" value="Eher Spin"> Eher Spin</label><label class="choice"><input type="radio" name="spin" value="Eher flach"> Eher flach</label></div></div>
+        <div class="field" data-badminton-only hidden><span class="lbl">Bevorzugst du mehr Power oder Spin?</span><div class="choices"><label class="choice"><input type="radio" name="badmintonPreference" value="Power"> Power</label><label class="choice"><input type="radio" name="badmintonPreference" value="Spin"> Spin</label></div></div>
         <div class="field"><span class="lbl">Wünschst du dir mehr Länge in den Schlägen?</span><div class="choices"><label class="choice"><input type="radio" name="length" value="Ja"> Ja</label><label class="choice"><input type="radio" name="length" value="Nein"> Nein</label></div></div>
         <div class="field"><span class="lbl">Möchtest du ein kostenloses Logo des Schlägerherstellers auf den neu besaiteten Schläger?</span><div class="choices"><label class="choice"><input type="radio" name="logo" value="Ja"> Ja</label><label class="choice"><input type="radio" name="logo" value="Nein"> Nein</label></div></div>
         <div class="field"><span class="lbl">Ist dir wichtig, dass die Saite farblich zum Schläger passt?</span><div class="choices"><label class="choice"><input type="radio" name="colormatch" value="Ja"> Ja</label><label class="choice"><input type="radio" name="colormatch" value="Nein"> Nein</label></div></div>
-        <div class="field"><span class="lbl">Spielst du mit rechts oder mit links? (relevant, sollte mal ein Griffband fällig werden)</span><div class="choices"><label class="choice"><input type="radio" name="hand" value="Rechts"> Rechts</label><label class="choice"><input type="radio" name="hand" value="Links"> Links</label></div></div>
-        <div class="field"><label for="bisher">Sonstige Wünsche / Bisherige Erfahrungen / Sonstiges zum Spiel</label><textarea id="bisher" name="bisher" placeholder="z.&nbsp;B. Haltbarkeit, günstiger Preis oder Head Hawk 1.25 mit 24/23 kg – war mir zu hart …"></textarea></div>
+        <div class="field"><span class="lbl">Spielst du mit rechts oder mit links? (relevant, sollte mal ein Griffband fällig werden)<span data-badminton-only hidden> *</span></span><div class="choices"><label class="choice"><input type="radio" id="handRechts" name="hand" value="Rechts"> Rechts</label><label class="choice"><input type="radio" name="hand" value="Links"> Links</label></div></div>
+        <div class="field" data-no-badminton><label for="bisher">Sonstige Wünsche / Bisherige Erfahrungen / Sonstiges zum Spiel</label><textarea id="bisher" name="bisher" placeholder="z.&nbsp;B. Haltbarkeit, günstiger Preis oder Head Hawk 1.25 mit 24/23 kg – war mir zu hart …"></textarea></div>
       </fieldset>
 
       <fieldset>
