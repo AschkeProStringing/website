@@ -14,12 +14,12 @@
     <div class="racket" data-racket="${n}">
       <h4>Schläger ${n}</h4>
       <div class="row2">
-        <div class="field"><label for="r${n}model">Marke / Modell *</label><input id="r${n}model" type="text" data-k="Schläger" placeholder="z.&nbsp;B. Head Speed MP" required></div>
+        <div class="field"><label for="r${n}model">Marke / Modell</label><input id="r${n}model" type="text" data-k="Schläger" placeholder="z.&nbsp;B. Head Speed MP"></div>
         <div class="field" data-no-badminton><label for="r${n}grip">Griffstärke</label>
           <select id="r${n}grip" data-k="Griffstärke"><option value="">weiß nicht</option><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></div>
       </div>
       <div class="row2">
-        <div class="field"><label for="r${n}string">Gewünschte Saite<span data-badminton-only hidden> *</span></label>
+        <div class="field"><label for="r${n}string">Gewünschte Saite</label>
           <div class="string-picker"><input id="r${n}string" type="text" data-k="Saite" placeholder="aus dem Sortiment wählen oder tippen" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="r${n}stringList" aria-describedby="r${n}stringHint"><ul id="r${n}stringList" class="cdd-list string-list" role="listbox" aria-label="Passende Saiten" hidden></ul></div>
           <span class="hint" id="r${n}stringHint">Eigene Saite? Dann einfach hier eintragen (17 € Arbeitspreis).</span>
           <label class="choice" style="margin-top:.5rem"><input type="checkbox" id="r${n}pick" data-k="Saitenwahl" value="Bitte eine passende Saite für mich aussuchen"> Bitte eine passende Saite für mich aussuchen</label><span class="hint" data-badminton-only hidden>Alternativ zur gewünschten Saite auswählen.</span></div>
@@ -73,9 +73,6 @@
     form.querySelectorAll('[data-no-badminton]').forEach(el => { el.hidden = badminton; });
     form.querySelectorAll('[data-badminton-only]').forEach(el => { el.hidden = !badminton; });
     ['level', 'freq', 'armJa', 'handRechts'].forEach(id => { $('#' + id).required = profileRequired; });
-    form.querySelectorAll('.racket').forEach(r => {
-      r.querySelector('[data-k="Saite"]').required = badminton && !r.querySelector('[data-k="Saitenwahl"]').checked;
-    });
     form.querySelectorAll('[data-k="Methode"]').forEach(el => {
       if (badminton && el.selectedOptions[0].hidden) el.value = '';
       el.options[0].textContent = badminton ? 'entscheide Du' : 'nach Empfehlung';
@@ -164,7 +161,6 @@
   }
   $('#rackets').addEventListener('change', e => {
     if (e.target.matches('select[data-k="Saitenbild"]')) syncPattern(e.target);
-    if (e.target.matches('[data-k="Saitenwahl"]')) syncSport();
   });
   $('#count').addEventListener('change', renderRackets);
   renderRackets();
@@ -244,10 +240,6 @@
       if (!checked('hand').length) return fail('Bitte geben Sie Ihre Spielhand an.', 'handRechts');
     }
     for (const racket of document.querySelectorAll('.racket')) {
-      const model = racket.querySelector('[data-k="Schläger"]');
-      if (!model.value.trim()) return fail('Bitte geben Sie für jeden Schläger Marke/Modell an.', model.id);
-      const string = racket.querySelector('[data-k="Saite"]');
-      if (badminton && !string.value.trim() && !racket.querySelector('[data-k="Saitenwahl"]').checked) return fail('Bitte geben Sie für jeden Schläger eine gewünschte Saite an oder wählen Sie „Bitte eine passende Saite für mich aussuchen“.', string.id);
       if (badminton) {
         const invalidTension = [...racket.querySelectorAll('[data-k^="Spannung "]')].find(el => !el.validity.valid);
         if (invalidTension) return fail('Bitte geben Sie eine gültige Spannung in kg an (1–40 in 0,5er-Schritten).', invalidTension.id);
