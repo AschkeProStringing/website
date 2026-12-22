@@ -308,3 +308,4 @@ textarea { min-height: 110px; resize: vertical; }
 .faq-item{border:1px solid rgba(255,255,255,.15);border-radius:10px;padding:.9rem 1.1rem}
 .faq-item summary{cursor:pointer;font-weight:600}
 .faq-item p{margin:.7rem 0 0}
+.faq-reviews{margin-top:1.5rem}
